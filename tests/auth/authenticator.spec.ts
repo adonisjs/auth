@@ -125,7 +125,7 @@ test.group('Authenticator', () => {
   })
 
   test('throw error when unable to authenticate', async ({ assert }) => {
-    assert.plan(5)
+    assert.plan(6)
 
     const ctx = new HttpContextFactory().create()
     const authenticator = new Authenticator(ctx, {
@@ -146,6 +146,7 @@ test.group('Authenticator', () => {
       assert.instanceOf(error, E_UNAUTHORIZED_ACCESS)
       assert.equal(error.message, 'Unauthorized access')
       assert.equal(error.guardDriverName, 'fake')
+      assert.equal(error.guardName, 'web')
     }
 
     assert.isFalse(authenticator.isAuthenticated)

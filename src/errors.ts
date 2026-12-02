@@ -47,6 +47,12 @@ export const E_UNAUTHORIZED_ACCESS = class extends Exception {
   guardDriverName: string
 
   /**
+   * The name of the guard that raised the exception. The "access_tokens"
+   * renderer uses it as the realm of the "WWW-Authenticate" header.
+   */
+  guardName?: string
+
+  /**
    * A collection of renderers to render the exception to a
    * response.
    *
@@ -113,6 +119,11 @@ export const E_UNAUTHORIZED_ACCESS = class extends Exception {
      * Response when access tokens driver is used
      */
     access_tokens: (message, error, ctx) => {
+      ctx.response.header(
+        'WWW-Authenticate',
+        error.guardName ? `Bearer realm="${error.guardName.replaceAll('"', '')}"` : 'Bearer'
+      )
+
       switch (ctx.request.accepts(['html', 'application/vnd.api+json', 'json'])) {
         case 'html':
         case null:
@@ -164,7 +175,7 @@ export const E_UNAUTHORIZED_ACCESS = class extends Exception {
    * Creates a new E_UNAUTHORIZED_ACCESS exception
    *
    * @param message - The error message
-   * @param options - Options including redirectTo and guardDriverName
+   * @param options - Options including redirectTo, guardDriverName and guardName
    *
    * @example
    * throw new E_UNAUTHORIZED_ACCESS('Access denied', {
@@ -177,10 +188,12 @@ export const E_UNAUTHORIZED_ACCESS = class extends Exception {
     options: {
       redirectTo?: string
       guardDriverName: string
+      guardName?: string
     }
   ) {
     super(message, {})
     this.guardDriverName = options.guardDriverName
+    this.guardName = options.guardName
     this.redirectTo = options.redirectTo
   }
 
