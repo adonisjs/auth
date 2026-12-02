@@ -275,6 +275,7 @@ export class Authenticator<KnownGuards extends Record<string, GuardFactory>> {
   > {
     const guardsToUse = guards || [this.defaultGuard]
     let lastUsedDriver: string | undefined
+    let lastUsedGuard: string | undefined
 
     for (let guardName of guardsToUse) {
       debug('attempting to authenticate using guard "%s"', guardName)
@@ -282,6 +283,7 @@ export class Authenticator<KnownGuards extends Record<string, GuardFactory>> {
       this.#authenticationAttemptedViaGuard = guardName
       const guard = this.use(guardName)
       lastUsedDriver = guard.driverName
+      lastUsedGuard = String(guardName)
 
       if (await guard.check()) {
         this.#authenticatedViaGuard = guardName
@@ -291,6 +293,7 @@ export class Authenticator<KnownGuards extends Record<string, GuardFactory>> {
 
     throw new E_UNAUTHORIZED_ACCESS('Unauthorized access', {
       guardDriverName: lastUsedDriver!,
+      guardName: lastUsedGuard,
       redirectTo: options?.loginRoute,
     })
   }

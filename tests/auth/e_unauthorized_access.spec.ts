@@ -364,6 +364,34 @@ test.group('Errors | E_UNAUTHORIZED_ACCESS | access_tokens', () => {
       ],
     })
   })
+
+  test('send a Bearer challenge with the guard name as the realm', async ({ assert }) => {
+    const error = new E_UNAUTHORIZED_ACCESS('Unauthorized access', {
+      guardDriverName: 'access_tokens',
+      guardName: 'api',
+    })
+
+    const ctx = new HttpContextFactory().create()
+    ctx.request.request.headers.accept = 'application/json'
+    await error.handle(error, ctx)
+
+    assert.equal(ctx.response.getStatus(), 401)
+    assert.equal(ctx.response.getHeader('WWW-Authenticate'), 'Bearer realm="api"')
+  })
+
+  test('send a Bearer challenge without a realm when the guard name is unknown', async ({
+    assert,
+  }) => {
+    const error = new E_UNAUTHORIZED_ACCESS('Unauthorized access', {
+      guardDriverName: 'access_tokens',
+    })
+
+    const ctx = new HttpContextFactory().create()
+    await error.handle(error, ctx)
+
+    assert.equal(ctx.response.getStatus(), 401)
+    assert.equal(ctx.response.getHeader('WWW-Authenticate'), 'Bearer')
+  })
 })
 
 test.group('Errors | E_UNAUTHORIZED_ACCESS | basic auth', () => {
