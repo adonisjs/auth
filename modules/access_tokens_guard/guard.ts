@@ -140,6 +140,7 @@ export class AccessTokensGuard<
   #authenticationFailed() {
     const error = new E_UNAUTHORIZED_ACCESS('Unauthorized access', {
       guardDriverName: this.driverName,
+      guardName: this.#name,
     })
 
     this.#emitter.emit('access_tokens_auth:authentication_failed', {

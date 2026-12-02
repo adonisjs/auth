@@ -77,6 +77,7 @@ test.group('Access tokens guard | authenticate', () => {
     assert.equal(authenticationResult!.status, 'rejected')
     if (authenticationResult!.status === 'rejected') {
       assert.instanceOf(authenticationResult!.reason, E_UNAUTHORIZED_ACCESS)
+      assert.equal(authenticationResult!.reason.guardName, 'api')
     }
 
     assert.isUndefined(guard.user)
